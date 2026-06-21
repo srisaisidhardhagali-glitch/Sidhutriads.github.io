@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NEET PG Interactive TRIADS WITH SIDHU Dashboard</title>
+    <!-- Tailwind CSS CDN for modern design layout -->
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <style>
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 6px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: #1e293b;
+        }
+        .custom-scrollbar::-webkit-scrollbar-fill {
+            background: #475569;
+            border-radius: 3px;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 font-sans min-h-screen">
+
+    <!-- HEADER / NAVIGATION NAVIGATION BAR -->
+    <header class="border-b border-slate-800 bg-slate-900/50 backdrop-blur sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 py-4 flex flex-col sm:flex-row justify-between items-center gap-4">
+            <div class="flex items-center gap-3">
+                <div class="bg-amber-500 text-slate-950 font-black p-2 rounded-lg text-lg tracking-wider">▲ TRIAD</div>
+                <div>
+                    <h1 class="text-xl font-extrabold text-white tracking-tight">NEET PG Master Atlas</h1>
+                    <p class="text-xs text-slate-400 font-medium">Ultimate Revision & Self-Assessment Matrix</p>
+                </div>
+            </div>
+            
+            <!-- Tab Controls -->
+            <div class="bg-slate-950 p-1 rounded-xl border border-slate-800 flex gap-1">
+                <button onclick="switchTab('atlas')" id="tab-atlas" class="px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition-all duration-200 bg-blue-600 text-white shadow-lg">
+                    📚 Study Atlas
+                </button>
+                <button onclick="switchTab('quiz')" id="tab-quiz" class="px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition-all duration-200 text-slate-400 hover:text-slate-200">
+                    🎯 Exam Simulator
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <main class="max-w-7xl mx-auto px-4 py-8">
+        
+        <!-- ========================================== -->
+        <!-- TAB 1: STUDY ATLAS WINDOW -->
+        <!-- ========================================== -->
+        <section id="view-atlas" class="block space-y-8">
+            <!-- Specialty Filter Buttons -->
+            <div class="flex flex-wrap gap-2 pb-2 border-b border-slate-800/60">
+                <button onclick="filterSystem('all')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-slate-700 bg-slate-800 text-white transition-all">All Specialties</button>
+                <button onclick="filterSystem('medicine')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-blue-900/50 text-blue-400 hover:bg-blue-950/30 transition-all">Internal Medicine</button>
+                <button onclick="filterSystem('surgery')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-red-900/50 text-red-400 hover:bg-red-950/30 transition-all">General Surgery</button>
+                <button onclick="filterSystem('obg')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-purple-900/50 text-purple-400 hover:bg-purple-950/30 transition-all">Obstetrics & Gynae</button>
+                <button onclick="filterSystem('peds')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-pink-900/50 text-pink-400 hover:bg-pink-950/30 transition-all">Pediatrics</button>
+                <button onclick="filterSystem('ent')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-teal-900/50 text-teal-400 hover:bg-teal-950/30 transition-all">ENT</button>
+                <button onclick="filterSystem('ophth')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-orange-900/50 text-orange-400 hover:bg-orange-950/30 transition-all">Ophthalmology</button>
+                <button onclick="filterSystem('derma')" class="sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-indigo-900/50 text-indigo-400 hover:bg-indigo-950/30 transition-all">Dermatology</button>
+            </div>
+
+            <!-- Dynamic Target Container for Triads Cards -->
+            <div id="atlas-grid" class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                <!-- Cards injected programmatically by script below -->
+            </div>
+        </section>
+
+        <!-- ========================================== -->
+        <!-- TAB 2: EXAM QUIZ SIMULATOR WINDOW -->
+        <!-- ========================================== -->
+        <section id="view-quiz" class="hidden max-w-3xl mx-auto">
+            <div class="bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-xl space-y-6">
+                <!-- Quiz Progress Bar Header -->
+                <div class="flex justify-between items-center border-b border-slate-800 pb-4">
+                    <div>
+                        <span id="quiz-subject-badge" class="px-3 py-1 text-xs font-black uppercase tracking-widest text-white rounded-md">SUBJECT</span>
+                        <h3 class="text-lg font-bold text-white mt-2">Clinical Scenario Evaluation</h3>
+                    </div>
+                    <div class="text-right">
+                        <p class="text-xs text-slate-400 font-bold uppercase">Progress</p>
+                        <p class="text-sm font-black text-amber-400" id="quiz-progress-text">Question 1 of 5</p>
+                    </div>
+                </div>
+
+                <!-- Active Question Statement -->
+                <div id="quiz-question-container" class="text-slate-200 text-base font-medium leading-relaxed bg-slate-950 p-4 rounded-xl border border-slate-800">
+                    Loading medical scenario...
+                </div>
+
+                <!-- Answer Options Selection Container -->
+                <div id="quiz-options-container" class="space-y-3">
+                    <!-- Option buttons dynamically generated -->
+                </div>
+
+                <!-- Bottom Status / Action Actions Area -->
+                <div class="flex justify-between items-center pt-4 border-t border-slate-800">
+                    <div id="quiz-status-feedback" class="text-sm font-bold"></div>
+                    <button onclick="handleNextQuestion()" id="quiz-next-btn" class="px-6 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-sm transition shadow-lg hidden">
+                        Next Scenario →
+                    </button>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- MASTER ENGINE SCRIPT -->
+    <script>
+        // System Data Structure mapping exact medical configurations
+        const triadsData = [
+            {
+                id: 1,
+                name: "Beck's Triad (Acute Cardiac Tamponade)",
+                system: "medicine",
+                colorClass: "border-blue-500 text-blue-400 bg-blue-950/20",
+                elements: ["Hypotension with Narrow Pulse Pressure", "Jugular Venous Distension (JVD)", "Muffled / Distant Heart Sounds"],
+                mechanism: "Occurs when fluid, blood, or inflammatory exudate accumulates quickly inside the tight, non-yielding fibroelastic pericardial space. As volume increases, the elevated intrapericardial pressure rapidly overcomes normal low-pressure right heart chambers, impeding systemic venous return and compressing all four chambers during diastole.",
+                pearl: "Differentiating cardiac tamponade from a tension pneumothorax is a classic board trap. Tamponade features completely normal, equal bilateral vesicular breath sounds, whereas tension pneumothorax features a unilateral absence of breath sounds and hyper-resonance to percussion."
+            },
+            {
+                id: 2,
+                name: "Wernicke's Encephalopathy Triad",
+                system: "medicine",
+                colorClass: "border-blue-500 text-blue-400 bg-blue-950/20",
+                elements: ["Ophthalmoplegia / Nystagmus", "Cerebellar Ataxia", "Global Confusion / Dementia"],
+                mechanism: "Driven by acute, severe deficiency of Thiamine (Vitamin B1). Thiamine pyrophosphate is an absolute metabolic cofactor required for glucose utilization pathways, specifically within key enzyme networks like pyruvate dehydrogenase. Depletion arrests ATP production, causing cell death and localized symmetric necrotic tracking within the mammillary bodies.",
+                pearl: "Never administer intravenous dextrose/glucose loads before administering intravenous thiamine. The carbohydrate load forces rapid glucose utilization, instantly exhausting any tiny leftover thiamine reserves, triggering permanent brainstem necrosis."
+            },
+            {
+                id: 3,
+                name: "Cushing's Triad (Increased Intracranial Pressure)",
+                system: "medicine",
+                colorClass: "border-blue-500 text-blue-400 bg-blue-950/20",
+                elements: ["Hypertension with Widened Pulse Pressure", "Reflex Bradycardia", "Bradypnea / Irregular Breathing"],
+                mechanism: "A physiological nervous response to brain ischemia caused by critically high intracranial pressure (ICP). Elevated ICP compresses local cerebral microvasculature, cutting off oxygen delivery to the brainstem. The central vasomotor center reacts with a massive sympathetic storm to elevate mean arterial pressure above the ICP to restore flow.",
+                pearl: "Cushing's Triad is a late, ominous sign of neurological decompensation. It strongly indicates impending uncal or transtentorial brain herniation."
+            },
+            {
+                id: 4,
+                name: "Charcot's Triad (Acute Ascending Cholangitis)",
+                system: "surgery",
+                colorClass: "border-red-500 text-red-400 bg-red-950/20",
+                elements: ["Right Upper Quadrant (RUQ) Pain", "Obstructive Jaundice", "High Fever with Spikes & Rigors"],
+                mechanism: "Requires the simultaneous presence of complete biliary tree obstruction (typically due to choledocholithiasis, strictures, or tumors) and an active bacterial infection within the stagnant bile column (classically driven by E. coli, Klebsiella, or Enterococcus species).",
+                pearl: "Left untreated, this pattern rapidly expands into Reynolds' Pentad by adding hypotension/septic shock and altered mental status. Requires ERCP decompression."
+            },
+            {
+                id: 5,
+                name: "Borchardt's Triad (Acute Gastric Volvulus)",
+                system: "surgery",
+                colorClass: "border-red-500 text-red-400 bg-red-950/20",
+                elements: ["Excruciating Epigastric Pain", "Violent Retching without Emesis", "Absolute Inability to Pass a Nasogastric Tube"],
+                mechanism: "Occurs when the stomach rotates more than 180 degrees along its organo-axial or mesenteric-axial lines. This creates a closed-loop obstruction at both the cardia and pylorus, leading to massive gastric distension and strangulation.",
+                pearl: "A true surgical emergency. Requires immediate operative exploration, detorsion, and gastropexy to avoid necrosis."
+            },
+            {
+                id: 6,
+                name: "Endometriosis Classic Triad",
+                system: "obg",
+                colorClass: "border-purple-500 text-purple-400 bg-purple-950/20",
+                elements: ["Severe Dysmenorrhea", "Deep Dyspareunia", "Dyschezia / Cyclic Pelvic Pain"],
+                mechanism: "Driven by the implantation and growth of functional endometrial tissue (stroma and glands) outside the uterine boundaries, most commonly tracking across the ovaries, uterosacral ligaments, and pouch of Douglas.",
+                pearl: "Classically presents as 'powder-burn' hyperpigmented peritoneal lesions or as unilocular ovarian cysts filled with altered blood, known as Endometriomas ('chocolate cysts')."
+            },
+            {
+                id: 7,
+                name: "Meigs' Syndrome Triad",
+                system: "obg",
+                colorClass: "border-purple-500 text-purple-400 bg-purple-950/20",
+                elements: ["Benign Ovarian Solid Fibroma", "Transudative Ascites", "Pleural Effusion (Classically Right-Sided)"],
+                mechanism: "The large solid tumor exudes fluid from its surface or physically compresses pelvic lymphatics, leading to transudative ascites. This fluid then migrates superiorly into the pleural cavity through microscopic transdiaphragmatic lymphatics.",
+                pearl: "In Meigs' Syndrome, the fluid accumulation resolves entirely and permanently following simple surgical resection of the benign ovarian fibroma."
+            },
+            {
+                id: 8,
+                name: "Intussusception Triad",
+                system: "peds",
+                colorClass: "border-pink-500 text-pink-400 bg-pink-950/20",
+                elements: ["Intermittent Severe Colicky Pain", "Palpable Sausage-Shaped Mass in the RUQ", "Red Currant Jelly Stools per Rectum"],
+                mechanism: "Occurs when a segment of the bowel (the intussusceptum) invaginates or telescopes into an adjacent distal segment (the intussuscipiens), most commonly at the ileocecal valve, compromising local mesenteric blood flow.",
+                pearl: "Most common cause of obstruction in infants. Ultrasound is diagnostic, showing a characteristic target or doughnut sign."
+            },
+            {
+                id: 9,
+                name: "Meniere's Disease Triad",
+                system: "ent",
+                colorClass: "border-teal-500 text-teal-400 bg-teal-950/20",
+                elements: ["Paroxysmal Whirling Vertigo", "Fluctuating Sensorineural Hearing Loss", "Roaring Low-Pitched Tinnitus"],
+                mechanism: "Caused by idiopathic endolymphatic hydrops, which represents an over-accumulation of endolymph within the membranous labyrinth, distending scalar spaces and causing Reissner's membrane micro-tears.",
+                pearl: "Audiometry typically confirms a characteristic fluctuating low-frequency sensory neural deficit pattern."
+            },
+            {
+                id: 10,
+                name: "Congenital Glaucoma Triad",
+                system: "ophth",
+                colorClass: "border-orange-500 text-orange-400 bg-orange-950/20",
+                elements: ["Epiphora (Excessive Tearing)", "Severe Photophobia", "Persistent Blepharospasm"],
+                mechanism: "Caused by an underlying developmental defect within the anterior chamber angle of the eye, which creates a mechanical sheet block (Barkan's membrane) that blocks aqueous humor drainage.",
+                pearl: "Elevated pressure stretches the elastic infantile globe, leading to an macro-cornea presentation known as Buphthalmos. Goniotomy is initial choice if cornea is clear."
+            }
+        ];
+
+        // Complex clinical vignette database for randomized quiz generation
+        const quizDatabase = [
+            {
+                subject: "ENT",
+                color: "bg-teal-600",
+                question: "A 43-year-old corporate defense attorney presents with a 6-month history of recurrent, sudden episodes of intense rotatory vertigo that typically last between 2 to 4 hours per attack. He notes that these debilitating spells are preceded by a sensation of severe fluid fullness and a fluctuating roaring low-pitched tinnitus in his left ear. Pure-tone audiometry confirms a sensory impairment targeting lower octaves. Which of the following defines the fundamental underlying pathophysiology?",
+                options: [
+                    "Mechanical displacement of canalith debris inside the posterior canal",
+                    "Idiopathic endolymphatic hydrops creating fluid over-accumulation in the membranous labyrinth",
+                    "Slow-growing acoustic schwannoma within the internal auditory meatus",
+                    "Acute viral-mediated neuro-inflammatory tracking of the superior vestibular branch"
+                ],
+                correct: 1,
+                explanation: "The case outlines Meniere's Disease Triad (vertigo, fluctuating low-frequency SNHL, tinnitus). The core pathology is endolymphatic hydrops, an abnormal distension of the endolymphatic fluid system."
+            },
+            {
+                subject: "Ophthalmology",
+                color: "bg-orange-600",
+                question: "A 4-month-old infant is brought to the outpatient clinic due to constant watery drainage from both eyes, intense crying when exposed to ambient indoor lighting, and persistent tight closure of the eyelids. Physical examination under sedation confirms significant enlargement of the corneal diameters (buphthalmos) with mild localized clouding. What is the definitive initial surgical management of choice if the cornea remains sufficiently clear?",
+                options: [
+                    "Direct surgical Trabeculectomy with Mitomycin C adjunct",
+                    "Goniotomy targeting mechanical division of Barkan's membrane",
+                    "Transscleral Diode Laser Cyclophotocoagulation",
+                    "Nd:YAG Laser Peripheral Iridotomy"
+                ],
+                correct: 1,
+                explanation: "The presentation matches the Congenital Glaucoma Triad (epiphora, photophobia, blepharospasm). If the cornea is clear enough to permit visual cross-orientation, a Goniotomy is performed to open up the outflow pathways."
+            },
+            {
+                subject: "Internal Medicine",
+                color: "bg-blue-600",
+                question: "A 48-year-old factory assembly supervisor is brought to the trauma center following a severe crushing injury to his upper thorax. On primary survey, he is tachycardic and hypotensive with a blood pressure of 82/42 mmHg. His internal jugular veins are engorged up to the angle of the mandible. Direct chest auscultation reveals normal, clear bilateral vesicular breath sounds, but heart sounds are faint, distant, and muffled. What process is driving this clinical presentation?",
+                options: [
+                    "Traumatic rupture of a bicuspid aortic valve causing massive failure",
+                    "Fluid accumulation within the rigid pericardial space restricting diastolic ventricular filling",
+                    "High positive pressure within a unilateral hemothorax causing respiratory arrest",
+                    "Transmural right ventricular free-wall rupture secondary to hidden disease"
+                ],
+                correct: 1,
+                explanation: "The features identify Beck's Triad (hypotension, distended neck veins, muffled heart sounds), pathognomonic for cardiac tamponade. Clear equal breath sounds rule out tension pneumothorax, confirming fluid tracking inside the pericardium."
+            },
+            {
+                subject: "General Surgery",
+                color: "bg-red-600",
+                question: "A 59-year-old male presents with sudden, excruciating upper abdominal pain accompanied by severe, repetitive retching but zero production of gastric vomitus. The emergency surgical resident attempts to insert a standard nasogastric tube to achieve decompression but encounters a solid, absolute mechanical resistance at the distal gastroesophageal junction and fails. What is the immediate definitive management required for this condition?",
+                options: [
+                    "Urgent endoscopic retrograde cholangiopancreatography (ERCP)",
+                    "Immediate surgical exploration, operative detorsion, and gastropexy",
+                    "Emergent ultrasound-guided percutaneous pigtail catheter insertion",
+                    "High-dose intravenous proton pump inhibitor infusion and close monitoring"
+                ],
+                correct: 1,
+                explanation: "The scenario highlights Borchardt's Triad (epigastric pain, unproductive retching, inability to pass an NG tube), verifying an acute Gastric Volvulus. It is a closed-loop strangulating emergency requiring emergent open or laparoscopic exploration, detorsion, and fixative gastropexy."
+            }
+        ];
+
+        let activeQuizIndex = 0;
+
+        // Initialize Atlas Cards
+        function renderAtlas() {
+            const grid = document.getElementById('atlas-grid');
+            grid.innerHTML = '';
+            
+            triadsData.forEach(triad => {
+                const card = document.createElement('div');
+                card.className = `triad-item data-${triad.system} bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-lg hover:border-slate-700 transition duration-200`;
+                
+                let elementBlocks = '';
+                triad.elements.forEach((el, index) => {
+                    elementBlocks += `
+                        <div class="bg-slate-950 border border-slate-800/80 rounded-xl p-3 text-center text-sm font-bold flex flex-col justify-center min-h-[64px]">
+                            <span class="text-[10px] uppercase tracking-widest block text-slate-500 mb-1">Component 0${index+1}</span>
+                            <span class="text-slate-200">${el}</span>
+                        </div>
+                    `;
+                });
+
+                card.innerHTML = `
+                    <div class="flex justify-between items-start mb-4">
+                        <span class="px-2.5 py-1 text-[10px] font-black uppercase tracking-widest rounded-md ${triad.colorClass}">
+                            ${triad.system}
+                        </span>
+                        <span class="text-xs font-bold text-slate-600">ID: #${triad.id}</span>
+                    </div>
+                    <h3 class="text-base font-extrabold text-white mb-4 tracking-tight">${triad.name}</h3>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-4">
+                        ${elementBlocks}
+                    </div>
+                    <div class="space-y-3 pt-3 border-t border-slate-800/60">
+                        <p class="text-xs text-slate-400 leading-relaxed text-justify">
+                            <strong class="text-slate-300 font-bold">Pathophysiology:</strong> ${triad.mechanism}
+                        </p>
+                        <div class="bg-amber-950/20 border-l-4 border-amber-500 p-3 rounded-r-lg text-xs text-amber-300/90 leading-relaxed">
+                            <strong class="font-extrabold block text-amber-400 mb-0.5">EXAM PEARL:</strong> ${triad.pearl}
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+        }
+
+        // Tab Switching Logic
+        function switchTab(target) {
+            const btnAtlas = document.getElementById('tab-atlas');
+            const btnQuiz = document.getElementById('tab-quiz');
+            const viewAtlas = document.getElementById('view-atlas');
+            const viewQuiz = document.getElementById('view-quiz');
+
+            if (target === 'atlas') {
+                btnAtlas.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition-all duration-200 bg-blue-600 text-white shadow-lg";
+                btnQuiz.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition-all duration-200 text-slate-400 hover:text-slate-200";
+                viewAtlas.classList.replace('hidden', 'block');
+                viewQuiz.classList.replace('block', 'hidden');
+            } else {
+                btnQuiz.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition-all duration-200 bg-purple-600 text-white shadow-lg";
+                btnAtlas.className = "px-5 py-2 rounded-lg text-sm font-bold tracking-wide transition-all duration-200 text-slate-400 hover:text-slate-200";
+                viewAtlas.classList.replace('block', 'hidden');
+                viewQuiz.classList.replace('hidden', 'block');
+                initQuiz();
+            }
+        }
+
+        // Specialty Filter Logic
+        function filterSystem(sys) {
+            // Update active state of buttons
+            const buttons = document.querySelectorAll('.sys-btn');
+            buttons.forEach(btn => {
+                if (btn.innerText.toLowerCase().includes(sys) || (sys === 'all' && btn.innerText.toLowerCase().includes('all'))) {
+                    btn.className = "sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg bg-slate-800 border border-slate-600 text-white transition-all";
+                } else {
+                    btn.className = "sys-btn px-4 py-2 text-xs font-bold uppercase tracking-wider rounded-lg border border-slate-800 text-slate-400 hover:bg-slate-900 transition-all";
+                }
+            });
+
+            // Filter items
+            const items = document.querySelectorAll('.triad-item');
+            items.forEach(item => {
+                if (sys === 'all' || item.classList.contains(`data-${sys}`)) {
+                    item.style.display = 'block';
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+        }
+
+        // Quiz Handling Module
+        function initQuiz() {
+            const current = quizDatabase[activeQuizIndex];
+            
+            // Render Badge & Progress Status
+            const badge = document.getElementById('quiz-subject-badge');
+            badge.innerText = current.subject;
+            badge.className = `px-3 py-1 text-xs font-black uppercase tracking-widest text-white rounded-md ${current.color}`;
+            
+            document.getElementById('quiz-progress-text').innerText = `Question ${activeQuizIndex + 1} of ${quizDatabase.length}`;
+            document.getElementById('quiz-question-container').innerText = current.question;
+            
+            const optionsBox = document.getElementById('quiz-options-container');
+            optionsBox.innerHTML = '';
+            
+            current.options.forEach((opt, idx) => {
+                const btn = document.createElement('button');
+                btn.className = "w-full text-left p-4 rounded-xl border border-slate-800 bg-slate-950 text-sm font-medium hover:bg-slate-900 transition duration-150 flex items-start gap-3";
+                btn.onclick = () => checkQuizAnswer(idx);
+                btn.innerHTML = `
+                    <span class="w-5 h-5 rounded-full border border-slate-700 bg-slate-900 text-[10px] font-bold inline-flex items-center justify-center shrink-0 mt-0.5 text-slate-400">
+                        ${String.fromCharCode(65 + idx)}
+                    </span>
+                    <span class="text-slate-300">${opt}</span>
+                `;
+                optionsBox.appendChild(btn);
+            });
+
+            document.getElementById('quiz-status-feedback').innerHTML = '';
+            document.getElementById('quiz-next-btn').classList.add('hidden');
+        }
+
+        function checkQuizAnswer(selectedIdx) {
+            const current = quizDatabase[activeQuizIndex];
+            const optionsBox = document.getElementById('quiz-options-container');
+            const buttons = optionsBox.querySelectorAll('button');
+            const feedback = document.getElementById('quiz-status-feedback');
+
+            buttons.forEach((btn, idx) => {
+                btn.onclick = null; // Disable subsequent clicks
+                if (idx === current.correct) {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-emerald-500/50 bg-emerald-950/20 text-sm font-medium flex items-start gap-3";
+                } else if (idx === selectedIdx) {
+                    btn.className = "w-full text-left p-4 rounded-xl border border-red-500/50 bg-red-950/20 text-sm font-medium flex items-start gap-3";
+                }
+            });
+
+            if (selectedIdx === current.correct) {
+                feedback.innerHTML = `<span class="text-emerald-400 font-bold flex items-center gap-1.5">✓ Correct Evaluation</span>`;
+            } else {
+                feedback.innerHTML = `<span class="text-red-400 font-bold flex items-center gap-1.5">✗ Incorrect Interpretation</span>`;
+            }
+
+            // Reveal explanation card below
+            const expCard = document.createElement('div');
+            expCard.className = "mt-4 p-4 rounded-xl bg-slate-950 border border-slate-800 text-xs text-slate-400 leading-relaxed text-justify";
+            expCard.innerHTML = `<strong class="text-slate-200 block mb-1">Pathophysiological Explanation:</strong> ${current.explanation}`;
+            feedback.appendChild(expCard);
+
+            document.getElementById('quiz-next-btn').classList.remove('hidden');
+        }
+
+        function handleNextQuestion() {
+            activeQuizIndex = (activeQuizIndex + 1) % quizDatabase.length;
+            initQuiz();
+        }
+
+        // On Window Load
+        window.onload = function() {
+            renderAtlas();
+        };
+    </script>
+</body>
+</html>
